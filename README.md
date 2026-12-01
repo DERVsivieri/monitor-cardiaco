@@ -1,6 +1,6 @@
 # Monitor de Frequência Cardíaca com ESP32
 
-Firmware para ESP32 (ESP-IDF + FreeRTOS) que lê um sensor de pulso óptico analógico (PPG), detecta os batimentos em tempo real e calcula a frequência cardíaca em **BPM**, enviando o resultado pela porta serial.
+Firmware para ESP32, desenvolvido na **Arduino IDE**, que lê um sensor de pulso óptico analógico (PPG), detecta os batimentos em tempo real e calcula a frequência cardíaca em **BPM**, enviando o resultado pela porta serial.
 
 ```
 BPM,72.4
@@ -8,7 +8,7 @@ BPM,72.6
 BPM,73.1
 ```
 
-O formato `rótulo,valor` permite visualizar o sinal diretamente em plotters seriais (Arduino Serial Plotter, SerialPlot, Teleplot etc.).
+O formato `rótulo,valor` permite acompanhar o BPM em gráfico direto no **Serial Plotter** da Arduino IDE.
 
 ---
 
@@ -45,28 +45,36 @@ O formato `rótulo,valor` permite visualizar o sinal diretamente em plotters ser
 
 ## Como compilar e gravar
 
-Pré-requisito: [ESP-IDF](https://docs.espressif.com/projects/esp-idf/) instalado e configurado.
+O projeto foi desenvolvido na **Arduino IDE** com o pacote de placas ESP32.
 
-Estrutura esperada do projeto:
+Estrutura do projeto:
 
 ```
-monitor-bpm-esp32/
-├── CMakeLists.txt
-├── main/
-│   ├── CMakeLists.txt
-│   └── main.c
+monitor-cardiaco/
+├── C++.ino
 └── README.md
 ```
 
-Comandos:
+> A Arduino IDE exige que o arquivo `.ino` tenha o mesmo nome da pasta.
 
-```bash
-idf.py set-target esp32
-idf.py build
-idf.py -p PORTA flash monitor   # ex.: COM3 (Windows) ou /dev/ttyUSB0 (Linux)
-```
+### 1. Instale o suporte ao ESP32
 
-Para sair do monitor: `Ctrl + ]`.
+1. Em **Arquivo → Preferências**, no campo *URLs adicionais para Gerenciadores de Placas*, adicione:
+   ```
+   https://espressif.github.io/arduino-esp32/package_esp32_index.json
+   ```
+2. Em **Ferramentas → Placa → Gerenciador de Placas**, procure por **esp32** (da Espressif Systems) e instale.
+
+### 2. Grave na placa
+
+1. Abra `monitor-bpm-esp32.ino`.
+2. Em **Ferramentas → Placa**, selecione **ESP32 Dev Module** (ou o modelo da sua placa).
+3. Em **Ferramentas → Porta**, escolha a porta do ESP32 (ex.: `COM3` no Windows, `/dev/ttyUSB0` no Linux).
+4. Clique em **Carregar** (→). Se a gravação travar em *Connecting...*, segure o botão **BOOT** da placa até começar.
+
+### 3. Veja o resultado
+
+Abra o **Monitor Serial** ou o **Serial Plotter** (menu Ferramentas) com velocidade de **115200 baud**.
 
 ## Como o algoritmo funciona
 
@@ -112,9 +120,9 @@ O sensor é amostrado a cada **10 ms (100 Hz)**. Cada amostra passa pelas etapas
 | Peso da suavização | 0,75 / 0,25 | Mais peso no anterior = BPM mais estável |
 | Timeout | 2500 ms | Tempo sem batimento até zerar |
 
-## Limitações e melhorias futuras
+## Limitações
 
-- O código usa a API **legada** do ADC (`driver/adc.h`), que gera aviso de *deprecated* no ESP-IDF 5.x. Migrar para `esp_adc/adc_oneshot.h` é uma melhoria natural.
+- O código usa a API **legada** do ADC (`driver/adc.h`), que pode gerar aviso de *deprecated* nas versões 3.x do pacote ESP32. Trocar por `analogRead()` ou pela API `esp_adc/adc_oneshot.h` é uma melhoria natural.
 - O `printf` roda a cada amostra (100 vezes por segundo). Para reduzir o tráfego serial, dá para imprimir com menos frequência ou só quando o BPM muda.
 - Movimento e luz ambiente afetam sinais PPG; o algoritmo não compensa esses artefatos.
 - Possíveis extensões: exibir o BPM em um display OLED, enviar por Bluetooth/Wi-Fi, calcular variabilidade da frequência cardíaca (HRV).
@@ -123,10 +131,10 @@ O sensor é amostrado a cada **10 ms (100 Hz)**. Cada amostra passa pelas etapas
 
 Projeto educacional. **Não é um dispositivo médico** e não deve ser usado para diagnóstico ou monitoramento clínico.
 
-## Licença
+## Autores
 
-Distribuído sob a licença MIT. Veja o arquivo `LICENSE`.
-
-## Autor
-
-Gabriel Marques — Engenharia Biomédica, Universidade Federal de Uberlândia (UFU)
+Gabriel Marques, Universidade Federal de Uberlândia (UFU)
+Vinícius Goncalves Sivieri, Universidade Federal de Uberlândia (UFU)
+Lucas Alexandre Guedes Garcia, Universidade Federal de Uberlândia (UFU)
+Pedro Marques Siqueira, Universidade Federal de Uberlândia (UFU)
+Pietro Campagnollo Machado, Universidade Federal de Uberlândia (UFU)
